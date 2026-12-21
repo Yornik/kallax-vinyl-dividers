@@ -31,7 +31,7 @@ letter_scale = 0.7; // [0.3:0.05:0.9]
 // How far the letter sticks out of the flag face (mm)
 letter_depth = 1.0; // [0.4:0.2:3]
 // Also engrave the letter on the divider plate (visible from above)
-engrave_plate = true;
+engrave_plate = false;
 
 /* [Printer / size preset] */
 // standard: fits normal 220-256 mm beds (Prusa MK4, Bambu Lab P1S/X1C/A1, Ender 3).
@@ -54,7 +54,9 @@ edge_chamfer = 0.4; // [0:0.1:1]
 // Cut a window out of the plate to save filament
 lightening_window = true;
 // Border kept around the window (mm)
-window_border = 25; // [15:1:60]
+window_border = 16; // [12:1:60]
+// Corner radius of the lightening window (mm)
+window_radius = 12; // [0:1:30]
 
 /* [Tab] */
 // side: a flat tab that sticks out of the front edge, in the plane of the
@@ -70,7 +72,7 @@ flag_reach = 15; // [0:1:60]
 // How far the "side" tab sticks out of the front edge of the plate (mm)
 side_reach = 35; // [20:1:80]
 // "side" only: also engrave the letter, mirrored, in the bed side of the tab
-letter_both_sides = true;
+letter_both_sides = false;
 // Flag height (mm, measured upward when the divider stands)
 flag_height = 40; // [20:1:80]
 // Flag face width (mm, measured sideways when the divider stands)
@@ -113,6 +115,7 @@ plate_height =
 
 flag_y0 = plate_height - flag_top_offset - flag_height;
 face_x0 = plate_depth + flag_reach;
+assert(flag_y0 >= 0 && flag_top_offset + flag_height <= plate_height, "Flag extends outside plate_height");
 
 module rounded_rect(size, r) {
     r2 = min(r, size[0] / 2 - eps, size[1] / 2 - eps);
@@ -150,12 +153,13 @@ module plate_2d() {
             flag_tab_2d();
         }
         if (lightening_window) {
-            // keep solid material behind the flag and the engraved letter
-            win_w = plate_depth - 2 * window_border - flag_height;
+            // Keep extra front strip behind the tab only when engraving on the plate
+            front_margin = engrave_plate ? (window_border + flag_height) : window_border;
+            win_w = plate_depth - window_border - front_margin;
             win_h = plate_height - 2 * window_border;
             if (win_w > 20 && win_h > 20)
                 translate([window_border, window_border])
-                    rounded_rect([win_w, win_h], corner_radius);
+                    rounded_rect([win_w, win_h], window_radius);
         }
     }
 }
@@ -223,7 +227,7 @@ module plate(txt = letter) {
                     translate([2 * (plate_depth + side_reach / 2), 0]) mirror([1, 0])
                         side_letter_2d(txt);
         if (engrave_plate)
-            translate([plate_depth - window_border - flag_height / 2,
+            translate([plate_depth - (lightening_window ? window_border : 16) - flag_height / 2,
                        flag_y0 + flag_height / 2,
                        plate_thickness - min(0.6, plate_thickness / 2)])
                 linear_extrude(plate_thickness)
