@@ -82,8 +82,8 @@ Your printer is smaller, for example a Prusa MINI (180 x 180 mm)? Choose
 | Path | What it is |
 |---|---|
 | [`kallax_vinyl_divider.scad`](kallax_vinyl_divider.scad) | The model. Open it in OpenSCAD and use the Customizer. |
-| [`3mf/`](3mf) | Ready-to-slice 3MF files: `3mf/<set>/kallax-divider_<set>_<letter>.3mf`, where `<set>` is `standard-220mm-bed_side-tab`, `standard-220mm-bed_bent-tab`, `large-350mm-bed_side-tab` or `large-350mm-bed_bent-tab`, for A to Z and 0-9. Every file name is unique, so they can also go into one flat folder. |
-| [`export_3mf.sh`](export_3mf.sh) | Makes all 3MF files again (after you change settings) |
+| [Releases](../../releases/latest) | Ready-to-slice 3MF zips (`standard-220mm-bed_*`, `large-350mm-bed_*`, A to Z and 0-9), built automatically from `main` |
+| [`export_3mf.sh`](export_3mf.sh) | Builds all 108 3MF files locally into `3mf/` (after you change settings) |
 | [`make_release_zips.sh`](make_release_zips.sh) | Packs exported 3MF files into the flat release zips |
 | [`.github/workflows/release.yml`](.github/workflows/release.yml) | Builds a new release with the zips when the model changes on `main` |
 | [`images/scenes/`](images/scenes) | Scene file and scripts that render the README pictures (OpenSCAD + Blender), and [HANDOVER.md](images/scenes/HANDOVER.md) for rendering on your own GPU |
@@ -135,10 +135,12 @@ Useful settings:
 | `flag_face_thickness` | 3.0 mm | `bent` only. Make it 4 mm for a tougher tab. |
 | `flag_gusset` | 10 mm | `bent` only: the 45° support behind the face |
 | `side_reach` | 35 mm | `side` only: how far the tab sticks out |
-| `letter_both_sides` | yes | `side` only: also engrave the letter, mirrored, on the bed side |
+| `letter_both_sides` | no | `side` only: also engrave the letter, mirrored, on the bed side |
 | `edge_chamfer` | 0.4 mm | 45° chamfer on the bottom and top edges of the plate (0 = off) |
 | `lightening_window` | yes | Cut a window out of the plate to save filament and print time |
-| `engrave_plate` | yes | Also engrave the letter in the plate near the flag |
+| `window_border` | 16 mm | Frame border kept around the window |
+| `window_radius` | 12 mm | Corner radius of the window cutout |
+| `engrave_plate` | no | Also engrave the letter in the plate near the flag |
 
 ## Print settings
 
@@ -245,8 +247,7 @@ This is a design review of the model, not a test of real prints.
 
 - 2 mm is plenty for `standard`, because the records lean against it from both
   sides. For `large_350`, 2.4 mm feels a lot more solid.
-- The window keeps a 25 mm border all around, and the area behind the flag
-  stays solid.
+- The window keeps a 16 mm border all around (`window_border`), or leaves extra solid space behind the tab when `engrave_plate` is on.
 - Corners: **rounded where you look at them from above, chamfered where an
   edge faces the bed.** The plate's outline corners are rounded
   (`corner_radius` 8 mm). They are vertical walls, so a round prints just as
